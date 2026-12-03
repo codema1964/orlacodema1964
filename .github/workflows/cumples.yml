@@ -3,27 +3,40 @@ on:
 schedule:
 - cron: '0 8 * * *'
 workflow_dispatch:
+
 permissions:
 contents: write
+
 jobs:
 notificar:
 runs-on: ubuntu-latest
 steps:
-- uses: actions/checkout@v4
-- uses: actions/setup-python@v5
-with:
-python-version: '3.11'
-- run: pip install firebase-admin
-- env:
-FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
-run: |
-echo "$FIREBASE_KEY" > firebase-key.json
-python notificar_cumples.py
-- if: github.event_name == 'schedule'
-run: |
-if [ "$(date +'%d')" = "01" ]; then
-git config --global user.name 'github-actions[bot]'
-git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-git commit --allow-empty -m "chore: mantener workflow activo"
-git push
-fi
+- name: Descargar repositorio
+uses: actions/checkout@v4
+
+  - name: Configurar Python
+    uses: actions/setup-python@v5
+    with:
+      python-version: '3.11'
+
+  - name: Instalar dependencias
+    run: pip install firebase-admin
+
+  - name: Ejecutar script de cumpleaños
+    env:
+      FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+    run: |
+      echo "$FIREBASE_KEY" > firebase-key.json
+      python notificar_cumples.py
+
+  - name: Mantener workflow activo
+    if: github.event_name == 'schedule'
+    run: |
+      if [ "$(date +'%d')" = "01" ]; then
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+        date > .keepalive
+        git add .keepalive
+        git commit -m "chore: mantener workflow activo"
+        git push
+      fi
