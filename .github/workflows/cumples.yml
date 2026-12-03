@@ -1,32 +1,41 @@
 name: Notificar Cumpleaños Diarios
+
 on:
 schedule:
-- cron: '0 8 * * *' # Todos los días a las 8:00 AM
-workflow_dispatch: # Permite seguir ejecutándolo manualmentepermissions:
-contents: write # Necesario para hacer el commit automático de mantenimientojobs:
+- cron: '0 8 * * *'
+workflow_dispatch:
+
+permissions:
+contents: write
+
+jobs:
 notificar:
 runs-on: ubuntu-latest
 steps:
-- uses: actions/checkout@v4
-- name: Configurar Python
-uses: actions/setup-python@v5
-with:
-python-version: '3.11'
-- name: Instalar dependencias
-run: pip install firebase-admin
-- name: Ejecutar script
-env:
-FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
-run: |
-echo $FIREBASE_KEY > firebase-key.json
-python notificar_cumples.py
-- name: Mantener repositorio activo (evitar pausa de 60 días)
-if: github.event_name == 'schedule' && endsWith(github.event.schedule, '0 8 * * *')
-run: |
-# Ejecuta un commit vacío el día 1 de cada mes para reiniciar el reloj de GitHub
-if [ "$(date +'%d')" = "01" ]; then
-git config --global user.name 'github-actions[bot]'
-git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-git commit --allow-empty -m "chore: mantener workflow de cumpleaños activo"
-git push
-fi
+- name: Checkout del repositorio
+uses: actions/checkout@v4
+
+  - name: Configurar Python
+    uses: actions/setup-python@v5
+    with:
+      python-version: '3.11'
+
+  - name: Instalar dependencias
+    run: pip install firebase-admin
+
+  - name: Ejecutar script
+    env:
+      FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+    run: |
+      echo "$FIREBASE_KEY" > firebase-key.json
+      python notificar_cumples.py
+
+  - name: Mantener repositorio activo
+    if: github.event_name == 'schedule'
+    run: |
+      if [ "$(date +'%d')" = "01" ]; then
+        git config --global user.name 'github-actions[bot]'
+        git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+        git commit --allow-empty -m "chore: mantener workflow activo"
+        git push
+      fi
