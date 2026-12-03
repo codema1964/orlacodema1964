@@ -1,42 +1,22 @@
 name: Notificar Cumpleaños Diarios
 on:
 schedule:
-- cron: '0 8 * * *'
-workflow_dispatch:
-
-permissions:
-contents: write
+- cron: '0 8 * * *' # Todos los días a las 8:00 AM
 
 jobs:
 notificar:
 runs-on: ubuntu-latest
 steps:
-- name: Descargar repositorio
-uses: actions/checkout@v4
-
-  - name: Configurar Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.11'
-
-  - name: Instalar dependencias
-    run: pip install firebase-admin
-
-  - name: Ejecutar script de cumpleaños
-    env:
-      FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
-    run: |
-      echo "$FIREBASE_KEY" > firebase-key.json
-      python notificar_cumples.py
-
-  - name: Mantener workflow activo
-    if: github.event_name == 'schedule'
-    run: |
-      if [ "$(date +'%d')" = "01" ]; then
-        git config --global user.name "github-actions[bot]"
-        git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        date > .keepalive
-        git add .keepalive
-        git commit -m "chore: mantener workflow activo"
-        git push
-      fi
+- uses: actions/checkout@v4
+- name: Configurar Python
+uses: actions/setup-python@v5
+with:
+python-version: '3.11'
+- name: Instalar dependencias
+run: pip install firebase-admin
+- name: Ejecutar script
+env:
+FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+run: |
+echo $FIREBASE_KEY > firebase-key.json
+python notificar_cumples.py
