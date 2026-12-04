@@ -1,8 +1,8 @@
 name: Notificar Cumpleaños Diarios
 on:
-workflow_dispatch:
-schedule:
-- cron: '0 8 * * *' # Todos los días a las 8:00 AM
+  workflow_dispatch:
+  schedule:
+    - cron: '0 8 * * *' # Todos los días a las 8:00 AM
 
 jobs:
 notificar:
