@@ -1,23 +1,27 @@
 name: Notificar Cumpleaños Diarios
+
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 8 * * *' # Todos los días a las 8:00 AM
+    - cron: '0 8 * * *'
 
 jobs:
-notificar:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
-- name: Configurar Python
-uses: actions/setup-python@v5
-with:
-    python-version: '3.11'
-- name: Instalar dependencias
-run: pip install firebase-admin
-- name: Ejecutar script
-env:
-FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
-run: |
-echo $FIREBASE_KEY > firebase-key.json
-python notificar_cumples.py
+  notificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install firebase-admin
+
+      - name: Ejecutar script
+        env:
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+        run: |
+          echo "$FIREBASE_KEY" > firebase-key.json
+          python notificar_cumples.py
